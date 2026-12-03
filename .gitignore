@@ -8,3 +8,5 @@ contracts/cache/
 contracts/broadcast/
 .next/
 coverage/
+contracts/artifacts/
+contracts/cache/
