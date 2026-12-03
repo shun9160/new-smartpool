@@ -11,6 +11,8 @@ describe.skipIf(!url)("PgStore", () => {
     const pool = new pg.Pool({ connectionString: url });
     const s = new PgStore(pool);
     try {
+      // 前回の実行や他のテストの行が残っていても同じ結果になるようにする
+      await pool.query("TRUNCATE keeper_jobs, keeper_vault_state, keeper_position_state");
       expect(await s.getFailureCount("base", VAULT)).toBe(0);
       await s.setFailureCount("base", VAULT, 2);
       expect(await s.getFailureCount("base", VAULT)).toBe(2);

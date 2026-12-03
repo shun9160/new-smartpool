@@ -8,6 +8,8 @@ export interface LogSource {
   latestBlock(): Promise<bigint>;
   /** addresses のどれかが出したログ（ブロック時刻つき） */
   getLogs(addresses: Address[], fromBlock: bigint, toBlock: bigint): Promise<RawLog[]>;
+  /** ブロック時刻（ミリ秒, UTC） */
+  blockTimestamp(block: bigint): Promise<number>;
 }
 
 export interface IndexerConfig {
@@ -82,6 +84,12 @@ export class Indexer {
     const sorted = sortEvents(events);
     const warnings = await this.store.applyChunk(cfg.chain, sorted, to);
     return { fromBlock: from, toBlock: to, events: sorted.length, warnings };
+  }
+
+  /** 取り込み済みの最後のブロックの時刻（まだ何も取り込んでいなければ null）。日次集計はこれが日末を過ぎてから行う */
+  async indexedThrough(): Promise<number | null> {
+    const cursor = await this.store.getCursor(this.cfg.chain);
+    return cursor === null ? null : this.source.blockTimestamp(cursor);
   }
 
   /** 追いつくまで進める（1 回の実行で最大 maxSteps チャンク） */

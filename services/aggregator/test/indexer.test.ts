@@ -68,6 +68,7 @@ describe("Indexer", () => {
       [200n, 225n],
     ]);
     expect(store.cursor).toBe(225n);
+    expect(await new Indexer(src, store, cfg).indexedThrough()).toBe(Date.UTC(2026, 11, 1) + 225 * 2000);
   });
 
   it("splits vault addresses into batches", async () => {

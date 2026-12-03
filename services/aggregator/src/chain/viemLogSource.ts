@@ -35,6 +35,10 @@ export class ViemLogSource implements LogSource {
     return out;
   }
 
+  blockTimestamp(block: bigint) {
+    return this.timestampOf(block);
+  }
+
   private async timestampOf(block: bigint) {
     let t = this.blockTime.get(block);
     if (t === undefined) {

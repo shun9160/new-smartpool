@@ -65,6 +65,9 @@ export class FakeLogSource implements LogSource {
   async latestBlock() {
     return this.head;
   }
+  async blockTimestamp(block: bigint) {
+    return Date.UTC(2026, 11, 1) + Number(block) * 2000;
+  }
   async getLogs(addresses: Address[], from: bigint, to: bigint) {
     this.calls.push({ addresses, from, to });
     const set = new Set(addresses.map((a) => a.toLowerCase()));
