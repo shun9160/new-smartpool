@@ -11,11 +11,12 @@ import {VaultFactory} from "../src/VaultFactory.sol";
 import {FeeDistributor} from "../src/FeeDistributor.sol";
 import {PlanRouter} from "../src/PlanRouter.sol";
 import {UniswapV3Adapter} from "../src/adapters/UniswapV3Adapter.sol";
+import {UniswapV3TwapOracle} from "../src/oracles/UniswapV3TwapOracle.sol";
 import {Types} from "../src/libraries/Types.sol";
 
 /// @notice デプロイ後、管理権限は Safe とタイムロックにだけ残る（仕様書 11.2）
 /// 環境変数: SAFE, WHITELIST_MANAGER, CATEGORY_MANAGER, V3_POSITION_MANAGER, V3_SWAP_ROUTER
-/// 許可プール・トークン・keeper・オラクルはデプロイ後にタイムロック経由で登録する
+/// 許可プール・トークン・keeper・オラクルの価格経路はデプロイ後にタイムロック経由で登録する
 contract Deploy is Script {
     uint256 internal constant TIMELOCK_DELAY = 24 hours;
 
@@ -60,7 +61,9 @@ contract Deploy is Script {
         UniswapV3Adapter v3 =
             new UniswapV3Adapter(vm.envAddress("V3_POSITION_MANAGER"), vm.envAddress("V3_SWAP_ROUTER"));
 
-        registry.setAddresses(address(0), address(router), address(distributor));
+        UniswapV3TwapOracle oracle = new UniswapV3TwapOracle(address(timelock), address(registry), 1800);
+
+        registry.setAddresses(address(oracle), address(router), address(distributor));
         registry.setAdapter(Types.Protocol.V3, address(v3));
         registry.setCategoryManager(categoryManager);
         registry.transferOwnership(address(timelock));
@@ -72,6 +75,7 @@ contract Deploy is Script {
         require(beacon.owner() == address(timelock), "beacon owner");
         require(factory.owner() == safe, "factory owner");
         require(distributor.owner() == address(timelock), "distributor owner");
+        require(oracle.owner() == address(timelock), "oracle owner");
         require(!timelock.hasRole(timelock.DEFAULT_ADMIN_ROLE(), deployer), "timelock admin");
 
         console2.log("Timelock", address(timelock));
@@ -81,5 +85,6 @@ contract Deploy is Script {
         console2.log("FeeDistributor", address(distributor));
         console2.log("PlanRouter", address(router));
         console2.log("UniswapV3Adapter", address(v3));
+        console2.log("UniswapV3TwapOracle", address(oracle));
     }
 }
