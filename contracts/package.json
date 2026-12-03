@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "hardhat test solidity",
-    "build": "hardhat build"
+    "build": "hardhat build",
+    "export-abi": "hardhat build && node scripts/export-abi.mjs"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "^5.6.1",

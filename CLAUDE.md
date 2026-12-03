@@ -6,12 +6,12 @@
 
 | フォルダ | 中身 | 状態 |
 |---|---|---|
-| `contracts` | Solidity（Foundry レイアウト）。Registry / VaultBeacon / Vault / VaultFactory / PlanRouter / FeeDistributor / UniswapV3Adapter | 実装済み・テストあり |
-| `packages/shared` | 共通の型・集計の計算式（副作用のない関数） | 実装済み・テストあり |
+| `contracts` | Solidity（Foundry レイアウト）。Registry / VaultBeacon / Vault / VaultFactory / PlanRouter / FeeDistributor / UniswapV3Adapter / UniswapV3TwapOracle | 実装済み・テストあり |
+| `packages/shared` | 共通の型・集計の計算式（副作用のない関数）・コントラクトの ABI（`src/abi`, 自動生成） | 実装済み・テストあり |
 | `apps/api` | API サーバー（画面用API・連携API）。`db/migrations` に PostgreSQL スキーマ | スキーマのみ |
 | `apps/web` | 運用画面（Next.js / wagmi / viem / Reown AppKit） | 未着手 |
 | `services/aggregator` | 集計ジョブ（毎日 00:00 UTC） | 未着手 |
-| `services/keeper` | Bot | 未着手 |
+| `services/keeper` | Bot（初回配分・リバランス・回収/複利・配分ズレ検知・健全性チェック） | 実装済み・テストあり（実チェーン未接続） |
 
 ## コマンド
 
@@ -19,11 +19,13 @@
 pnpm install
 pnpm --filter @smartpool/shared test       # 計算式のテスト（vitest）
 pnpm --filter @smartpool/contracts test    # コントラクトのテスト（unit / fuzz / invariant）
+pnpm --filter @smartpool/contracts export-abi  # コントラクト変更後に ABI を packages/shared へ書き出す
+pnpm --filter @smartpool/keeper test       # Bot のテスト（TEST_DATABASE_URL があれば PostgreSQL も）
 ```
 
 - コントラクトのテストは forge-std 互換。Foundry が入っていれば `cd contracts && forge test` でも動く想定（`foundry.toml` / `remappings.txt` あり）。
   この環境ではコンパイラのダウンロードができないため、Hardhat 3 + npm の `solc`（soljson）で実行している。
-- DB スキーマの確認: `psql -v ON_ERROR_STOP=1 -f apps/api/db/migrations/001_init.sql`
+- DB スキーマの確認: `apps/api/db/migrations/*.sql` を番号順に `psql -v ON_ERROR_STOP=1 -f` で流す
 
 ## 守ること
 
